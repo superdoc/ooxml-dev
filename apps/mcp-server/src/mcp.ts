@@ -4,7 +4,7 @@
  * Implements JSON-RPC 2.0 message handling for MCP Streamable HTTP transport.
  */
 
-import { createDb } from "./db";
+import { createDb, normalizeSectionId } from "./db";
 import { embedQuery } from "./embeddings";
 import type { Env } from "./index";
 import { callOoxmlTool, isOoxmlTool, OOXML_TOOL_DEFS } from "./ooxml-tools";
@@ -75,7 +75,7 @@ export const TOOLS: ToolDef[] = [
 	{
 		name: "ooxml_section",
 		description:
-			"Get a specific section of the ECMA-376 specification by section ID (e.g., '17.3.2' for paragraph properties).",
+			"Get a section of the ECMA-376 specification and its subsections by section ID (e.g., '17.3.2' for run properties). Long parent sections list the remaining subsection IDs instead of their text.",
 		inputSchema: {
 			type: "object" as const,
 			properties: {
@@ -189,7 +189,8 @@ export async function executeMcpTool(
 			if (!sectionId) throw new McpToolInputError("Missing required parameter: section_id");
 
 			const db = createDb(env.DATABASE_URL);
-			return formatSectionResults(sectionId, await db.getBySection(sectionId, part));
+			const { results, truncated } = await db.getBySection(sectionId, part);
+			return formatSectionResults(sectionId, results, truncated);
 		}
 
 		case "ooxml_parts": {
@@ -246,6 +247,10 @@ async function handleToolsCall(
 }
 
 // Format helpers
+
+// Past this length, ooxml_section lists the remaining subsections by ID.
+const MAX_SECTION_CHARS = 60_000;
+
 function formatSearchResults(
 	query: string,
 	results: Array<{
@@ -281,20 +286,33 @@ function formatSectionResults(
 		partNumber: number;
 		contentType: string;
 	}>,
+	truncated: boolean,
 ): string {
 	if (results.length === 0) {
 		return `Section "${sectionId}" not found.`;
 	}
 
 	let output = `## Section ${sectionId}\n\n`;
+	const requestedId = normalizeSectionId(sectionId);
+	const omitted = new Set<string>();
 
 	for (const r of results) {
-		const partDesc = PART_DESCRIPTIONS[r.partNumber] || `Part ${r.partNumber}`;
-		if (r.title) {
-			output += `### ${r.title}\n`;
+		if (r.sectionId && r.sectionId !== requestedId && output.length > MAX_SECTION_CHARS) {
+			omitted.add(r.sectionId);
+			continue;
 		}
+		const partDesc = PART_DESCRIPTIONS[r.partNumber] || `Part ${r.partNumber}`;
+		output += `### ${r.sectionId || "Section"}: ${r.title || "Untitled"}\n`;
 		output += `**Part ${r.partNumber}** - ${partDesc}\n\n`;
 		output += `${r.content}\n\n`;
+	}
+
+	if (omitted.size > 0) {
+		output += `Not shown in full: ${[...omitted].join(", ")}. Request a section by ID to read it.\n`;
+	}
+	if (truncated) {
+		const last = results[results.length - 1].sectionId;
+		output += `More text follows section ${last} or continues it. Narrow the request by subsection or part, or use ooxml_search to find a passage.\n`;
 	}
 
 	return output;

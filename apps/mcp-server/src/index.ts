@@ -235,9 +235,12 @@ async function handleGetSection(request: Request, env: Env): Promise<Response> {
 	}
 
 	const db = createDb(env.DATABASE_URL);
-	const results = await db.getBySection(sectionId, part ? parseInt(part, 10) : undefined);
+	const { results, truncated } = await db.getBySection(
+		sectionId,
+		part ? parseInt(part, 10) : undefined,
+	);
 
-	return new Response(JSON.stringify({ sectionId, part, results }), {
+	return new Response(JSON.stringify({ sectionId, part, results, truncated }), {
 		headers: { "Content-Type": "application/json" },
 	});
 }

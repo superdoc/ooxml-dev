@@ -25,6 +25,15 @@ export interface SpecContent {
 	pageNumber: number | null;
 }
 
+// Large enough for any numbered section and for most parent sections. An annex is
+// stored as one section and can be longer.
+const MAX_SECTION_ROWS = 100;
+
+// A trailing dot, as in "17.3.", names the same section.
+export function normalizeSectionId(sectionId: string): string {
+	return sectionId.trim().replace(/\.+$/, "");
+}
+
 export function createDb(connectionString: string) {
 	const sql = neon(connectionString);
 
@@ -93,29 +102,37 @@ export function createDb(connectionString: string) {
 			}));
 		},
 
-		// Get content by section ID
-		async getBySection(sectionId: string, partNumber?: number): Promise<SpecContent[]> {
-			const pattern = `${sectionId}%`;
-			let results: Record<string, unknown>[];
+		// Get a section and its subsections. The requested section comes first, so
+		// the row limit drops subsections before any of its own text.
+		async getBySection(
+			requestedId: string,
+			partNumber?: number,
+			limit = MAX_SECTION_ROWS,
+		): Promise<{ results: SpecContent[]; truncated: boolean }> {
+			const sectionId = normalizeSectionId(requestedId);
+			const childPrefix = `${sectionId}.`;
+			let rows: Record<string, unknown>[];
 
 			if (partNumber !== undefined) {
-				results = await sql`
+				rows = await sql`
 					SELECT id, part_number, section_id, title, content, content_type, page_number
 					FROM spec_content
-					WHERE section_id LIKE ${pattern}
+					WHERE (section_id = ${sectionId} OR starts_with(section_id, ${childPrefix}))
 						AND part_number = ${partNumber}
-					ORDER BY section_id, id
+					ORDER BY section_id <> ${sectionId}, section_id, id
+					LIMIT ${limit + 1}
 				`;
 			} else {
-				results = await sql`
+				rows = await sql`
 					SELECT id, part_number, section_id, title, content, content_type, page_number
 					FROM spec_content
-					WHERE section_id LIKE ${pattern}
-					ORDER BY section_id, id
+					WHERE section_id = ${sectionId} OR starts_with(section_id, ${childPrefix})
+					ORDER BY section_id <> ${sectionId}, section_id, id
+					LIMIT ${limit + 1}
 				`;
 			}
 
-			return results.map((r) => ({
+			const results = rows.slice(0, limit).map((r) => ({
 				id: r.id as number,
 				partNumber: r.part_number as number,
 				sectionId: r.section_id as string | null,
@@ -124,6 +141,7 @@ export function createDb(connectionString: string) {
 				contentType: r.content_type as string,
 				pageNumber: r.page_number as number | null,
 			}));
+			return { results, truncated: rows.length > limit };
 		},
 
 		// Get sections list (for browsing)
