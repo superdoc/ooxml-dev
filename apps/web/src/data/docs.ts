@@ -509,7 +509,7 @@ w:rPr (run properties)
 			{ type: "heading", level: 2, text: "Alignment with Bidi" },
 			{
 				type: "paragraph",
-				text: "The `w:jc` element uses logical values `start` and `end` that flip based on paragraph direction. `start` means the leading edge: left for LTR, right for RTL. `end` means the trailing edge. In Transitional documents, `left` means `start` and `right` means `end` ([Part 4 §14.10.2](/spec?section=14.10.1&part=4)), so they flip too: `left` puts an RTL paragraph on the right. Only `center` is the same in both directions. Arabic justify variants (`lowKashida`, `mediumKashida`, `highKashida`) extend joiners between characters instead of adding word spacing.",
+				text: "The `w:jc` element uses logical values `start` and `end` that flip based on paragraph direction. `start` means the leading edge: left for LTR, right for RTL. `end` means the trailing edge. In Transitional documents, `left` means `start` and `right` means `end` ([Part 4 §14.10.2](/spec?section=14.10.1&part=4)), so they flip too: `left` puts an RTL paragraph on the right. `center` is the same in both directions. Arabic justify variants (`lowKashida`, `mediumKashida`, `highKashida`) extend joiners between characters instead of adding word spacing.",
 			},
 			{
 				type: "preview",
