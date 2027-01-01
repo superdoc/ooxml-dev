@@ -125,3 +125,7 @@ The code and original notes in this repository are available under the [MIT Lice
 ---
 
 Built by 🦋 [SuperDoc — DOCX Editor and Agent SDK](https://superdoc.dev)
+
+### Analytics consent
+
+Analytics loads only after consent. See [site analytics consent](docs/analytics-consent.md) and run `bun run test:growth` after changing the controller.
