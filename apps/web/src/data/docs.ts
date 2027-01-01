@@ -119,6 +119,14 @@ export const docs: Record<string, DocPage> = {
       <w:p><w:r><w:t>Cell 2</w:t></w:r></w:p>
     </w:tc>
   </w:tr>
+  <w:tr>
+    <w:tc>
+      <w:p><w:r><w:t>Cell 3</w:t></w:r></w:p>
+    </w:tc>
+    <w:tc>
+      <w:p><w:r><w:t>Cell 4</w:t></w:r></w:p>
+    </w:tc>
+  </w:tr>
 </w:tbl>`,
 			},
 			{ type: "heading", level: 2, text: "Implementation Notes" },
@@ -126,7 +134,7 @@ export const docs: Record<string, DocPage> = {
 				type: "note",
 				noteType: "critical",
 				title: "tblGrid is required",
-				text: "The spec marks `w:tblGrid` as optional. Word crashes without it. Always include it.",
+				text: "Always include `w:tblGrid`, because Word crashes without it. The schema requires it, even though [§17.4.48](/spec?section=17.4.48&part=1) describes what to do when it is omitted.",
 				app: "Word",
 			},
 			{
@@ -147,9 +155,9 @@ export const docs: Record<string, DocPage> = {
 				type: "table",
 				headers: ["Element", "Type", "Description"],
 				rows: [
-					["`w:tblPr`", "optional", "Table properties (width, alignment, borders)"],
-					["`w:tblGrid`", "required*", "Column grid definition"],
-					["`w:tr`", "1+", "Table rows"],
+					["`w:tblPr`", "required", "Table properties (width, alignment, borders)"],
+					["`w:tblGrid`", "required", "Column grid definition"],
+					["`w:tr`", "0+", "Table rows"],
 				],
 			},
 		],
@@ -318,7 +326,7 @@ Each border element has:
 			{ type: "heading", level: 2, text: "Between Border Groups" },
 			{
 				type: "paragraph",
-				text: "When consecutive paragraphs have identical border definitions AND include a `w:between` element, Word groups them into a single bordered box. The between border draws as a horizontal separator between group members.",
+				text: "When consecutive paragraphs have identical border settings, they share a single bordered box. Add `w:between` to draw a horizontal separator between the paragraphs in the group.",
 			},
 			{
 				type: "preview",
@@ -351,7 +359,7 @@ Each border element has:
 			{ type: "heading", level: 2, text: "Nil/None Between — Grouping Without a Separator" },
 			{
 				type: "paragraph",
-				text: 'Setting `w:between` to `val="nil"` or `val="none"` does NOT mean "don\'t group." It means "group these paragraphs but don\'t draw a separator." The result is a single continuous bordered box with no divider between paragraphs.',
+				text: 'Setting `w:between` to `val="nil"` or `val="none"` does NOT mean "don\'t group." It means "group these paragraphs but don\'t draw a separator." The result is a single continuous bordered box with no divider between paragraphs. If no style supplies `w:between`, leaving it out of every paragraph in the group also gives no divider.',
 			},
 			{
 				type: "preview",
@@ -406,8 +414,7 @@ Each border element has:
 				type: "note",
 				noteType: "critical",
 				title: "How between-border grouping works",
-				text: 'Consecutive paragraphs form a group when they all have a `w:between` element AND all border properties match (top, bottom, left, right, between). Crucially, `val="nil"` or `val="none"` still triggers grouping — it means "group without a separator," not "don\'t group." If you normalize nil/none to `undefined` during parsing, you lose the grouping signal entirely.',
-				app: "Word",
+				text: 'Consecutive paragraphs form a group when every attribute of every border matches ([§17.3.1.7](/spec?section=17.3.1.7&part=1)); `w:between` only adds the separator. Keep `val="nil"` and `val="none"` on import, because an omitted border inherits its value from the style.',
 			},
 			{
 				type: "note",
@@ -467,7 +474,7 @@ Each border element has:
 				type: "code",
 				code: `w:pPr (paragraph properties)
 ├── w:bidi          Paragraph base direction (RTL layout)
-├── w:jc            Alignment — start/end are logical, flip with bidi
+├── w:jc            Alignment — start/end (and left/right) flip with bidi
 ├── w:ind           Indentation — start/end flip with bidi
 └── w:tabs
     └── w:tab       Tab stops — measured from leading edge (right for RTL)
@@ -502,7 +509,7 @@ w:rPr (run properties)
 			{ type: "heading", level: 2, text: "Alignment with Bidi" },
 			{
 				type: "paragraph",
-				text: "The `w:jc` element uses logical values `start` and `end` that flip based on paragraph direction. `start` means the leading edge: left for LTR, right for RTL. `end` means the trailing edge. The values `left`, `right`, and `center` are always physical and don't flip. Arabic justify variants (`lowKashida`, `mediumKashida`, `highKashida`) extend joiners between characters instead of adding word spacing.",
+				text: "The `w:jc` element uses logical values `start` and `end` that flip based on paragraph direction. `start` means the leading edge: left for LTR, right for RTL. `end` means the trailing edge. In Transitional documents, `left` means `start` and `right` means `end` ([Part 4 §14.10.2](/spec?section=14.10.1&part=4)), so they flip too: `left` puts an RTL paragraph on the right. `center` is the same in both directions. Arabic justify variants (`lowKashida`, `mediumKashida`, `highKashida`) extend joiners between characters instead of adding word spacing.",
 			},
 			{
 				type: "preview",
@@ -539,14 +546,21 @@ w:rPr (run properties)
 					["`start`", "Left", "Right"],
 					["`end`", "Right", "Left"],
 					["`center`", "Center", "Center"],
-					["`both`", "Justify (word spacing)", "Justify (word spacing + lowKashida)"],
-					["`left`", "Left", "Left (physical, doesn't flip)"],
-					["`right`", "Right", "Right (physical, doesn't flip)"],
+					["`both`", "Justify (word spacing)", "Justify (word spacing)"],
+					["`left`", "Left", "Right (same as `start`)"],
+					["`right`", "Right", "Left (same as `end`)"],
 					["`lowKashida`", "Justify", "Justify (short kashida extension)"],
 					["`mediumKashida`", "Justify", "Justify (medium kashida)"],
 					["`highKashida`", "Justify", "Justify (widest kashida)"],
 					["`distribute`", "Justify (char + word spacing)", "Justify (char + word spacing)"],
 				],
+			},
+			{
+				type: "note",
+				noteType: "info",
+				title: "both and Arabic text",
+				text: "The spec also applies `lowKashida` to Arabic text in a `both` paragraph, whatever the paragraph direction ([§17.18.44](/spec?section=17.18.44&part=1)). [Word does not](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/07c96be7-c9ee-4987-ab27-c667e4b5ebfa).",
+				app: "Word",
 			},
 			{ type: "heading", level: 2, text: "Indentation with Bidi" },
 			{
@@ -654,9 +668,8 @@ w:rPr (run properties)
 			{
 				type: "note",
 				noteType: "warning",
-				title: "start/end are logical, left/right are physical",
-				text: '`jc="start"` flips with direction; `jc="left"` does not. Don\'t resolve `start` → `left` during import — you\'ll lose the logical intent. Same applies to `w:ind start`/`end` attributes.',
-				app: "Word",
+				title: "left/right are aliases for start/end",
+				text: "Transitional defines `left` as equivalent to `start` and `right` as equivalent to `end`, for `w:jc` and for the `w:ind` attributes ([Part 4 §14.2.1.2](/spec?section=14.2.1.2&part=4)). Resolve both spellings against the paragraph direction, or RTL paragraphs land on the wrong side.",
 			},
 			{
 				type: "note",
@@ -705,7 +718,7 @@ w:rPr (run properties)
 			},
 			{
 				type: "paragraph",
-				text: "Spec reference: ECMA-376 [§17.3.1.6 (bidi)](/spec?section=17.3.1.6&part=1), [§17.3.2.30 (rtl)](/spec?section=17.3.2.30&part=1), [§17.3.1.13 (jc)](/spec?section=17.3.1.13&part=1), [§17.18.44 (ST_Jc)](/spec?section=17.18.44&part=1), [§17.3.1.37 (tab)](/spec?section=17.3.1.37&part=1), [§17.3.1.12 (ind)](/spec?section=17.3.1.12&part=1), [§I.2 (Bidi annex)](/spec?section=I.2&part=1)",
+				text: "Spec reference: ECMA-376 [§17.3.1.6 (bidi)](/spec?section=17.3.1.6&part=1), [§17.3.2.30 (rtl)](/spec?section=17.3.2.30&part=1), [§17.3.1.13 (jc)](/spec?section=17.3.1.13&part=1), [§17.18.44 (ST_Jc)](/spec?section=17.18.44&part=1), [Part 4 §14.10.2 (left/right)](/spec?section=14.10.1&part=4), [§17.3.1.37 (tab)](/spec?section=17.3.1.37&part=1), [§17.3.1.12 (ind)](/spec?section=17.3.1.12&part=1), [§I.2 (Bidi annex)](/spec?section=I.2&part=1)",
 			},
 		],
 	},
@@ -771,7 +784,7 @@ w:rPr (run properties)
 				type: "note",
 				noteType: "critical",
 				title: "tblGrid is required",
-				text: "Despite the spec marking it optional, Word crashes without `w:tblGrid` in tables.",
+				text: "The schema requires `w:tblGrid` in every table, and Word crashes without it.",
 				app: "Word",
 			},
 			{
