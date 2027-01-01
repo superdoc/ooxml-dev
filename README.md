@@ -120,7 +120,7 @@ Contributions are welcome. Add implementation notes, fix examples, or improve th
 
 ## License
 
-MIT
+The code and original notes in this repository are available under the [MIT License](LICENSE). That license does not cover the ECMA-376 specification PDFs, the schemas, or text extracted from them. Ecma International publishes those under its own terms; see [`data/sources.json`](data/sources.json) for each source.
 
 ---
 
