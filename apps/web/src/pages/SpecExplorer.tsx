@@ -34,13 +34,16 @@ interface SpecSearchResult {
 	pageNumber: number | null;
 }
 
+// The search API rejects longer queries.
+const MAX_QUERY_LENGTH = 500;
+
 // Default PDF URL for preloading
 const DEFAULT_PDF_URL = "https://cdn.ooxml.dev/ecma-376/part1.pdf";
 
 export function SpecExplorer() {
 	useDocumentTitle(getSeoMeta("/spec").title);
 	const [searchParams] = useSearchParams();
-	const initialQuery = searchParams.get("q") || "";
+	const initialQuery = (searchParams.get("q") || "").slice(0, MAX_QUERY_LENGTH);
 	const initialSection = searchParams.get("section") || "";
 	const initialPart = searchParams.get("part") || "";
 	const [search, setSearch] = useState(initialQuery);
@@ -223,7 +226,7 @@ export function SpecExplorer() {
 							onKeyDown={handleKeyDown}
 							placeholder="e.g. paragraph spacing, table borders, how to style text runs..."
 							rows={2}
-							maxLength={500}
+							maxLength={MAX_QUERY_LENGTH}
 							className="w-full resize-none rounded-lg border border-[var(--color-border)] bg-transparent px-4 py-3 text-sm leading-relaxed outline-none transition placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-text-primary)] focus:shadow-[0_0_0_3px_rgba(0,0,0,0.05)]"
 							autoFocus
 						/>
