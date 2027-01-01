@@ -62,7 +62,7 @@ function useRequestedRedirectNavigation() {
 				clerk.frontendApi,
 				new URLSearchParams(window.location.search).get("redirect_url"),
 				window.location.origin,
-				import.meta.env.VITE_API_URL ?? DEFAULT_MCP_API_URL,
+				import.meta.env.VITE_API_URL,
 			);
 			const decorated = decorateUrl(requested);
 			const destination = new URL(decorated, window.location.origin);

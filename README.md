@@ -112,6 +112,14 @@ bun run build:prod                                        # Build with .env.prod
 
 Vite+ handles local development, builds, formatting, linting, workspace tasks, and Git hooks. Bun remains the package manager and test runtime because the tests use `bun:test`.
 
+`bun dev` needs no configuration. Spec search and section lookups use the hosted API, which accepts a local site only on port 5173.
+
+To work on the API, run it locally and point the site at it:
+
+1. Create `apps/mcp-server/.dev.vars` as described in the [MCP server README](apps/mcp-server/README.md#development).
+2. Run `bun dev:mcp` to start the API at http://localhost:8787.
+3. Copy `apps/web/.env.example` to `apps/web/.env.local`, then restart `bun dev`.
+
 `build:prod` requires a live Clerk publishable key. This prevents a production deployment from using the auth fallback or a test Clerk instance.
 
 ## Contributing
