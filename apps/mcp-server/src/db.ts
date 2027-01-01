@@ -25,7 +25,8 @@ export interface SpecContent {
 	pageNumber: number | null;
 }
 
-// Large enough for any single section and for most parent sections.
+// Large enough for any numbered section and for most parent sections. An annex is
+// stored as one section and can be longer.
 const MAX_SECTION_ROWS = 100;
 
 export function createDb(connectionString: string) {
@@ -97,7 +98,7 @@ export function createDb(connectionString: string) {
 		},
 
 		// Get a section and its subsections. The requested section comes first, so
-		// the row limit only ever drops subsections.
+		// the row limit drops subsections before any of its own text.
 		async getBySection(
 			requestedId: string,
 			partNumber?: number,

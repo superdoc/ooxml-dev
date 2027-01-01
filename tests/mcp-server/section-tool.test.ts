@@ -41,3 +41,14 @@ test("returns the requested section in full and names the subsections it leaves 
 	expect(text).not.toContain("first subsection");
 	expect(text).toContain("Not shown in full: 17.4.1, 17.4.2.");
 });
+
+test("says where the text stops when one section is longer than the row limit", async () => {
+	stubNeon(async () => Array.from({ length: 101 }, (_, i) => row(i, "Annex A", `chunk ${i}.`)));
+
+	const text = await executeMcpTool("ooxml_section", { section_id: "Annex A" }, env);
+
+	expect(text).toContain("chunk 99.");
+	expect(text).not.toContain("chunk 100.");
+	expect(text).toContain("More text follows section Annex A or continues it.");
+	expect(text).toContain("ooxml_search");
+});

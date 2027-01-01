@@ -311,7 +311,8 @@ function formatSectionResults(
 		output += `Not shown in full: ${[...omitted].join(", ")}. Request a section by ID to read it.\n`;
 	}
 	if (truncated) {
-		output += "More subsections exist than are listed here. Request a narrower section ID.\n";
+		const last = results[results.length - 1].sectionId;
+		output += `More text follows section ${last} or continues it. Narrow the request by subsection or part, or use ooxml_search to find a passage.\n`;
 	}
 
 	return output;
