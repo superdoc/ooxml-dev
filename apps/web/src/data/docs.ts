@@ -414,7 +414,7 @@ Each border element has:
 				type: "note",
 				noteType: "critical",
 				title: "How between-border grouping works",
-				text: 'Consecutive paragraphs form a group when their whole set of border settings matches: top, bottom, left, right, between, and bar. `w:between` is not a condition. It only adds the separator, and `val="nil"`, `val="none"`, or no `w:between` at all means there is none. Keep nil/none on import, because an omitted border inherits its value from the style. Compare every attribute: in the example in [§17.3.1.7](/spec?section=17.3.1.7&part=1), a one-point difference in the bottom border\'s `space` is enough to split the group.',
+				text: 'Consecutive paragraphs form a group when every attribute of every border matches ([§17.3.1.7](/spec?section=17.3.1.7&part=1)). `w:between` only adds the separator and is not a condition. Keep `val="nil"` and `val="none"` on import, because an omitted border inherits its value from the style.',
 			},
 			{
 				type: "note",
@@ -509,7 +509,7 @@ w:rPr (run properties)
 			{ type: "heading", level: 2, text: "Alignment with Bidi" },
 			{
 				type: "paragraph",
-				text: "The `w:jc` element uses logical values `start` and `end` that flip based on paragraph direction. `start` means the leading edge: left for LTR, right for RTL. `end` means the trailing edge. In Transitional documents, `left` means `start` and `right` means `end` ([Part 4 §14.10.2](/spec?section=14.10.2&part=4)), so they flip too: `left` puts an RTL paragraph on the right. Only `center` is the same in both directions. Arabic justify variants (`lowKashida`, `mediumKashida`, `highKashida`) extend joiners between characters instead of adding word spacing.",
+				text: "The `w:jc` element uses logical values `start` and `end` that flip based on paragraph direction. `start` means the leading edge: left for LTR, right for RTL. `end` means the trailing edge. In Transitional documents, `left` means `start` and `right` means `end` ([Part 4 §14.10.2](/spec?section=14.10.1&part=4)), so they flip too: `left` puts an RTL paragraph on the right. Only `center` is the same in both directions. Arabic justify variants (`lowKashida`, `mediumKashida`, `highKashida`) extend joiners between characters instead of adding word spacing.",
 			},
 			{
 				type: "preview",
@@ -715,7 +715,7 @@ w:rPr (run properties)
 			},
 			{
 				type: "paragraph",
-				text: "Spec reference: ECMA-376 [§17.3.1.6 (bidi)](/spec?section=17.3.1.6&part=1), [§17.3.2.30 (rtl)](/spec?section=17.3.2.30&part=1), [§17.3.1.13 (jc)](/spec?section=17.3.1.13&part=1), [§17.18.44 (ST_Jc)](/spec?section=17.18.44&part=1), [Part 4 §14.10.2 (left/right)](/spec?section=14.10.2&part=4), [§17.3.1.37 (tab)](/spec?section=17.3.1.37&part=1), [§17.3.1.12 (ind)](/spec?section=17.3.1.12&part=1), [§I.2 (Bidi annex)](/spec?section=I.2&part=1)",
+				text: "Spec reference: ECMA-376 [§17.3.1.6 (bidi)](/spec?section=17.3.1.6&part=1), [§17.3.2.30 (rtl)](/spec?section=17.3.2.30&part=1), [§17.3.1.13 (jc)](/spec?section=17.3.1.13&part=1), [§17.18.44 (ST_Jc)](/spec?section=17.18.44&part=1), [Part 4 §14.10.2 (left/right)](/spec?section=14.10.1&part=4), [§17.3.1.37 (tab)](/spec?section=17.3.1.37&part=1), [§17.3.1.12 (ind)](/spec?section=17.3.1.12&part=1), [§I.2 (Bidi annex)](/spec?section=I.2&part=1)",
 			},
 		],
 	},
