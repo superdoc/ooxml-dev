@@ -1,5 +1,12 @@
 # @ooxml-dev/mcp-server
 
+## 1.5.1
+
+### Patch Changes
+
+- 0d5a34b: Limit request rate, query length and result count on the public search and section endpoints, and return a generic message when a request fails.
+- a1ee2c5: Return only the requested section and its subsections from section lookups, label each result with its section ID, and limit the size of broad lookups.
+
 ## 1.5.0
 
 ### Minor Changes
