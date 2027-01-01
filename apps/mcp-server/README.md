@@ -102,6 +102,8 @@ bun run dev:mcp
 bun run deploy
 ```
 
+`DATABASE_URL` must point to a Neon database, because the server uses Neon's HTTP driver. The Docker database from `bun run db:up` works for the ingest scripts and database tests, but not for this server. Spec search and section lookups return results only after you [ingest the PDFs](../../scripts/ingest-pdf/README.md).
+
 Database setup, ingest pipelines, and tests live at the repo root — see the top-level `README.md`.
 
 ## Authentication
