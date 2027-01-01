@@ -71,8 +71,7 @@ async function respond(
 	handle: () => Promise<unknown>,
 ): Promise<Response> {
 	try {
-		const key = request.headers.get("CF-Connecting-IP") ?? "unknown";
-		const { success } = await limiter.limit({ key });
+		const { success } = await limiter.limit({ key: clientKey(request) });
 		if (!success) {
 			return Response.json(
 				{ error: "Too many requests. Try again in a minute." },
@@ -84,9 +83,22 @@ async function respond(
 		if (error instanceof InvalidRequestError) {
 			return Response.json({ error: error.message }, { status: 400 });
 		}
-		console.error("REST request failed", { path: new URL(request.url).pathname, error });
+		// Workers Logs records an error nested in an object as {}.
+		console.error("REST request failed", new URL(request.url).pathname, error);
 		return Response.json({ error: "The request could not be completed" }, { status: 500 });
 	}
+}
+
+// An IPv6 client usually holds a whole /64, so its addresses share one limit.
+function clientKey(request: Request): string {
+	const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
+	if (!ip.includes(":")) return ip;
+
+	const [head, tail = ""] = ip.split("::");
+	const start = head.split(":").filter(Boolean);
+	const end = tail.split(":").filter(Boolean);
+	const zeros = Array<string>(Math.max(0, 8 - start.length - end.length)).fill("0");
+	return `${[...start, ...zeros, ...end].slice(0, 4).join(":")}::/64`;
 }
 
 async function readJsonObject(request: Request): Promise<Record<string, unknown>> {

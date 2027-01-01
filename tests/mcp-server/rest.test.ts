@@ -98,6 +98,28 @@ test("requests over the rate limit do no paid or database work", async () => {
 	expect(queries).toEqual([]);
 });
 
+test("IPv6 addresses in the same /64 share one limit", async () => {
+	for (const ip of [
+		"2001:db8::1",
+		"2001:db8:0:0:a:b:c:d",
+		"2001:db8:0:1::1",
+		"2001:db8:1:2:3:4:5:6",
+	]) {
+		await handleGetSection(
+			new Request("https://api.example.test/section?id=17.4", {
+				headers: { "CF-Connecting-IP": ip },
+			}),
+			env,
+		);
+	}
+	expect(limited).toEqual([
+		"section:2001:db8:0:0::/64",
+		"section:2001:db8:0:0::/64",
+		"section:2001:db8:0:1::/64",
+		"section:2001:db8:1:2::/64",
+	]);
+});
+
 test("upstream error details stay in the logs", async () => {
 	const log = spyOn(console, "error").mockImplementation(() => {});
 	voyage = () => new Response("upstream account detail", { status: 429 });
@@ -107,6 +129,7 @@ test("upstream error details stay in the logs", async () => {
 	expect(response.status).toBe(500);
 	expect(await response.text()).not.toContain("upstream account detail");
 	expect(log).toHaveBeenCalledTimes(1);
+	expect(String(log.mock.calls[0]?.at(-1))).toContain("upstream account detail");
 	log.mockRestore();
 });
 
