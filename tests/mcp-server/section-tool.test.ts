@@ -39,7 +39,17 @@ test("returns the requested section in full and names the subsections it leaves 
 
 	expect(text).toContain("end of 17.4");
 	expect(text).not.toContain("first subsection");
+	expect(text).not.toContain("second subsection");
 	expect(text).toContain("Not shown in full: 17.4.1, 17.4.2.");
+});
+
+test("limits the subsections of a section that has no text of its own", async () => {
+	stubNeon(async () => Array.from({ length: 20 }, (_, i) => row(i, "17.4.1", "x".repeat(6_000))));
+
+	const text = await executeMcpTool("ooxml_section", { section_id: "17.4" }, env);
+
+	expect(text.length).toBeLessThan(70_000);
+	expect(text).toContain("Not shown in full: 17.4.1.");
 });
 
 test("says where the text stops when one section is longer than the row limit", async () => {

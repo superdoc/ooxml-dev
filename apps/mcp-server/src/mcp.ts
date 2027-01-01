@@ -4,7 +4,7 @@
  * Implements JSON-RPC 2.0 message handling for MCP Streamable HTTP transport.
  */
 
-import { createDb } from "./db";
+import { createDb, normalizeSectionId } from "./db";
 import { embedQuery } from "./embeddings";
 import type { Env } from "./index";
 import { callOoxmlTool, isOoxmlTool, OOXML_TOOL_DEFS } from "./ooxml-tools";
@@ -293,7 +293,7 @@ function formatSectionResults(
 	}
 
 	let output = `## Section ${sectionId}\n\n`;
-	const requestedId = results[0].sectionId;
+	const requestedId = normalizeSectionId(sectionId);
 	const omitted = new Set<string>();
 
 	for (const r of results) {

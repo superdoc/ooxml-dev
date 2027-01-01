@@ -29,6 +29,11 @@ export interface SpecContent {
 // stored as one section and can be longer.
 const MAX_SECTION_ROWS = 100;
 
+// A trailing dot, as in "17.3.", names the same section.
+export function normalizeSectionId(sectionId: string): string {
+	return sectionId.trim().replace(/\.+$/, "");
+}
+
 export function createDb(connectionString: string) {
 	const sql = neon(connectionString);
 
@@ -104,7 +109,7 @@ export function createDb(connectionString: string) {
 			partNumber?: number,
 			limit = MAX_SECTION_ROWS,
 		): Promise<{ results: SpecContent[]; truncated: boolean }> {
-			const sectionId = requestedId.trim().replace(/\.+$/, "");
+			const sectionId = normalizeSectionId(requestedId);
 			const childPrefix = `${sectionId}.`;
 			let rows: Record<string, unknown>[];
 
