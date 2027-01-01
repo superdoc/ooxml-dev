@@ -13,6 +13,24 @@ routes = [
 binding = "OAUTH_KV"
 id = "ba18d2194ddf4ebf8a057f96cf24e6aa"
 
+# Requests per client IP and Cloudflare location for the public REST endpoints.
+# namespace_id must be unique in the Cloudflare account.
+[[ratelimits]]
+name = "SEARCH_RATE_LIMITER"
+namespace_id = "37601"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[ratelimits]]
+name = "SECTION_RATE_LIMITER"
+namespace_id = "37602"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
 # Secrets (set via wrangler secret):
 # wrangler secret put DATABASE_URL
 # wrangler secret put VOYAGE_API_KEY

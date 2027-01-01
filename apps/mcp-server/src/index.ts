@@ -14,7 +14,6 @@
 import { type OAuthHelpers, OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { authenticateAppKey, isAppKeyRequest } from "./app-auth";
 import { createDb } from "./db";
-import { embedQuery } from "./embeddings";
 import { executeMcpTool } from "./mcp";
 import {
 	createAuthenticatedMcpHandler,
@@ -24,11 +23,10 @@ import {
 	type McpAuthorizationProps,
 } from "./mcp-auth";
 import { authenticateClerkUser, handleAuthorizationRequest } from "./oauth-authorization";
+import { handleGetSection, handleSearch, type RestEnv } from "./rest";
 
-export interface Env {
-	DATABASE_URL: string;
+export interface Env extends RestEnv {
 	PIP_API_KEY_SHA256?: string;
-	VOYAGE_API_KEY: string;
 	CLERK_PUBLISHABLE_KEY: string;
 	CLERK_SECRET_KEY: string;
 	OAUTH_KV: KVNamespace;
@@ -193,57 +191,6 @@ export default {
 		return oauthProvider.fetch(request, env, context);
 	},
 } satisfies ExportedHandler<Env>;
-
-// REST API handlers for testing
-async function handleSearch(request: Request, env: Env): Promise<Response> {
-	try {
-		const body = (await request.json()) as { query: string; part?: number; limit?: number };
-		const { query, part, limit = 5 } = body;
-
-		if (!query) {
-			return new Response(JSON.stringify({ error: "Missing query" }), {
-				status: 400,
-				headers: { "Content-Type": "application/json" },
-			});
-		}
-
-		const db = createDb(env.DATABASE_URL);
-		const embedding = await embedQuery(query, env.VOYAGE_API_KEY);
-		const results = await db.search(embedding, { limit, partNumber: part });
-
-		return new Response(JSON.stringify({ query, results }), {
-			headers: { "Content-Type": "application/json" },
-		});
-	} catch (error) {
-		return new Response(JSON.stringify({ error: String(error) }), {
-			status: 500,
-			headers: { "Content-Type": "application/json" },
-		});
-	}
-}
-
-async function handleGetSection(request: Request, env: Env): Promise<Response> {
-	const url = new URL(request.url);
-	const sectionId = url.searchParams.get("id");
-	const part = url.searchParams.get("part");
-
-	if (!sectionId) {
-		return new Response(JSON.stringify({ error: "Missing id parameter" }), {
-			status: 400,
-			headers: { "Content-Type": "application/json" },
-		});
-	}
-
-	const db = createDb(env.DATABASE_URL);
-	const { results, truncated } = await db.getBySection(
-		sectionId,
-		part ? parseInt(part, 10) : undefined,
-	);
-
-	return new Response(JSON.stringify({ sectionId, part, results, truncated }), {
-		headers: { "Content-Type": "application/json" },
-	});
-}
 
 async function handleStats(env: Env): Promise<Response> {
 	const db = createDb(env.DATABASE_URL);
