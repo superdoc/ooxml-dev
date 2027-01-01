@@ -3,6 +3,11 @@
   "version": "0.2.0",
   "description": "Query the ooxml.dev reference from a terminal or agent skill.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/superdoc/ooxml-dev.git",
+    "directory": "apps/cli"
+  },
   "type": "module",
   "bin": {
     "ooxml": "dist/cli.mjs"
