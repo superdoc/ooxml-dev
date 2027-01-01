@@ -134,7 +134,7 @@ export const docs: Record<string, DocPage> = {
 				type: "note",
 				noteType: "critical",
 				title: "tblGrid is required",
-				text: "The schema requires `w:tblGrid`, even though [§17.4.48](/spec?section=17.4.48&part=1) describes what to do when it is omitted. Word crashes without it. Always include it.",
+				text: "Always include `w:tblGrid`, because Word crashes without it. The schema requires it, even though [§17.4.48](/spec?section=17.4.48&part=1) describes what to do when it is omitted.",
 				app: "Word",
 			},
 			{
@@ -359,7 +359,7 @@ Each border element has:
 			{ type: "heading", level: 2, text: "Nil/None Between — Grouping Without a Separator" },
 			{
 				type: "paragraph",
-				text: 'Setting `w:between` to `val="nil"` or `val="none"` does NOT mean "don\'t group." It means "group these paragraphs but don\'t draw a separator." The result is a single continuous bordered box with no divider between paragraphs. Leaving `w:between` out of every paragraph in the group also gives no divider.',
+				text: 'Setting `w:between` to `val="nil"` or `val="none"` does NOT mean "don\'t group." It means "group these paragraphs but don\'t draw a separator." The result is a single continuous bordered box with no divider between paragraphs. If no style supplies `w:between`, leaving it out of every paragraph in the group also gives no divider.',
 			},
 			{
 				type: "preview",
@@ -414,7 +414,7 @@ Each border element has:
 				type: "note",
 				noteType: "critical",
 				title: "How between-border grouping works",
-				text: 'Consecutive paragraphs form a group when every attribute of every border matches ([§17.3.1.7](/spec?section=17.3.1.7&part=1)). `w:between` only adds the separator and is not a condition. Keep `val="nil"` and `val="none"` on import, because an omitted border inherits its value from the style.',
+				text: 'Consecutive paragraphs form a group when every attribute of every border matches ([§17.3.1.7](/spec?section=17.3.1.7&part=1)); `w:between` only adds the separator. Keep `val="nil"` and `val="none"` on import, because an omitted border inherits its value from the style.',
 			},
 			{
 				type: "note",
@@ -546,11 +546,7 @@ w:rPr (run properties)
 					["`start`", "Left", "Right"],
 					["`end`", "Right", "Left"],
 					["`center`", "Center", "Center"],
-					[
-						"`both`",
-						"Justify (word spacing)",
-						"Justify (word spacing). The spec also applies lowKashida; [Word does not](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/07c96be7-c9ee-4987-ab27-c667e4b5ebfa)",
-					],
+					["`both`", "Justify (word spacing)", "Justify (word spacing)"],
 					["`left`", "Left", "Right (same as `start`)"],
 					["`right`", "Right", "Left (same as `end`)"],
 					["`lowKashida`", "Justify", "Justify (short kashida extension)"],
@@ -558,6 +554,13 @@ w:rPr (run properties)
 					["`highKashida`", "Justify", "Justify (widest kashida)"],
 					["`distribute`", "Justify (char + word spacing)", "Justify (char + word spacing)"],
 				],
+			},
+			{
+				type: "note",
+				noteType: "info",
+				title: "both and Arabic text",
+				text: "The spec also applies `lowKashida` to Arabic text in a `both` paragraph, whatever the paragraph direction ([§17.18.44](/spec?section=17.18.44&part=1)). [Word does not](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/07c96be7-c9ee-4987-ab27-c667e4b5ebfa).",
+				app: "Word",
 			},
 			{ type: "heading", level: 2, text: "Indentation with Bidi" },
 			{
@@ -666,7 +669,7 @@ w:rPr (run properties)
 				type: "note",
 				noteType: "warning",
 				title: "left/right are aliases for start/end",
-				text: '`jc="left"` is not the physical left. Transitional defines `left` as equivalent to `start` and `right` as equivalent to `end`, for `w:jc` and for the `w:ind` attributes ([Part 4 §14.2.1.2](/spec?section=14.2.1.2&part=4)). Resolve both spellings against the paragraph direction, or RTL paragraphs land on the wrong side.',
+				text: "Transitional defines `left` as equivalent to `start` and `right` as equivalent to `end`, for `w:jc` and for the `w:ind` attributes ([Part 4 §14.2.1.2](/spec?section=14.2.1.2&part=4)). Resolve both spellings against the paragraph direction, or RTL paragraphs land on the wrong side.",
 			},
 			{
 				type: "note",
